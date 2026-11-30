@@ -1,0 +1,15 @@
+{
+  "name": "configpro",
+  "displayName": "configPRO Claude",
+  "version": "1.0.0",
+  "description": "Le kit élève complet : méthode, garde-fous et commandes en français pour construire une app Next.js + Supabase + Vercel avec Claude",
+  "author": { "name": "Imrane Abdoul" },
+  "repository": "https://github.com/Imrane69120/configpro",
+  "license": "MIT",
+  "keywords": ["formation", "nextjs", "supabase", "vercel", "securite", "francais"],
+  "dependencies": [
+    { "name": "superpowers", "marketplace": "claude-plugins-official", "version": "^6.0.0" },
+    "vercel@claude-plugins-official",
+    "supabase@claude-plugins-official"
+  ]
+}

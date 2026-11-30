@@ -1,0 +1,9 @@
+{
+  "name": "configpro",
+  "owner": { "name": "Imrane Abdoul" },
+  "description": "configPRO Claude, le kit Claude Code des élèves",
+  "allowCrossMarketplaceDependenciesOn": ["claude-plugins-official"],
+  "plugins": [
+    { "name": "configpro", "source": "./plugins/configpro", "description": "Le kit élève complet" }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "configpro-marketplace",
+  "private": true,
+  "description": "configPRO Claude : marketplace et plugin",
+  "scripts": {
+    "test": "cd plugins/configpro && node --test"
+  },
+  "engines": { "node": ">=20" }
+}
