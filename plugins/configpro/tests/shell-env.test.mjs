@@ -34,3 +34,52 @@ test("fichiersEnvCites trouve les .env dans une commande ou du code", () => {
   assert.deepEqual(fichiersEnvCites("node /x/scripts/env.mjs verifier"), []);
   assert.deepEqual(fichiersEnvCites("console.log(process.env.SECRET)"), []);
 });
+
+test("segments : & simple, redirections, guillemets", () => {
+  assert.deepEqual(segments("a & b"), ["a", "b"]);
+  assert.deepEqual(segments("cmd 2>&1 | tee x"), ["cmd 2>&1", "tee x"]);
+  assert.deepEqual(segments("cmd &>f ; ls"), ["cmd &>f", "ls"]);
+  assert.deepEqual(segments('git commit -m "a; b" && ls'), ['git commit -m "a; b"', "ls"]);
+  assert.deepEqual(segments('grep "a|b" f'), ['grep "a|b" f']);
+  assert.deepEqual(segments("echo 'a & b' & ls"), ["echo 'a & b'", "ls"]);
+});
+
+test("mots : guillemets au milieu d'un mot", () => {
+  assert.deepEqual(mots('FOO="a b" rm x'), ["FOO=a b", "rm", "x"]);
+});
+
+test("commandePrincipale : env, nohup, time, sudo -u, exec, --", () => {
+  assert.deepEqual(commandePrincipale("sudo -u root rm -rf x"), ["rm", "-rf", "x"]);
+  assert.deepEqual(commandePrincipale("env FOO=1 rm x"), ["rm", "x"]);
+  assert.deepEqual(commandePrincipale("env -i FOO=1 rm x"), ["rm", "x"]);
+  assert.deepEqual(commandePrincipale("nohup rm x"), ["rm", "x"]);
+  assert.deepEqual(commandePrincipale("time rm x"), ["rm", "x"]);
+  assert.deepEqual(commandePrincipale("pnpm exec vercel --prod"), ["vercel", "--prod"]);
+  assert.deepEqual(commandePrincipale("yarn dlx vercel"), ["vercel"]);
+  assert.deepEqual(commandePrincipale("npm exec -- vercel"), ["vercel"]);
+  assert.deepEqual(commandePrincipale("bun x vercel"), ["vercel"]);
+  assert.deepEqual(commandePrincipale('FOO="a b" rm x'), ["rm", "x"]);
+});
+
+test("estFichierEnvProtege : insensible à la casse", () => {
+  for (const p of [".ENV", ".Env.local", "/a/.ENV.PRODUCTION"]) assert.ok(estFichierEnvProtege(p), p);
+  for (const p of [".env.EXAMPLE", ".ENV.example"]) assert.equal(estFichierEnvProtege(p), false, p);
+  assert.ok(fichiersEnvCites("cat .ENV").length > 0);
+  assert.deepEqual(fichiersEnvCites("cp .ENV.example x"), []);
+});
+
+test("fichiersEnvCites : globs", () => {
+  for (const c of ["cat .env*", "cat .env.*", "cat {.env,.env.local}", "cat .env.[a-z]*", 'cat ".env"*'])
+    assert.ok(fichiersEnvCites(c).length > 0, c);
+  assert.deepEqual(fichiersEnvCites("cat .env.example"), []);
+});
+
+test("fichiersEnvCites : ponctuation finale et faux positifs", () => {
+  assert.deepEqual(fichiersEnvCites("echo voir .env.example."), []);
+  assert.deepEqual(fichiersEnvCites("voir .env.local."), [".env.local"]);
+  assert.deepEqual(fichiersEnvCites("ls .env.example"), []);
+  assert.deepEqual(fichiersEnvCites("process.env.SECRET"), []);
+  assert.deepEqual(fichiersEnvCites("env.mjs"), []);
+  assert.equal(estFichierEnvProtege(".envrc"), false);
+  assert.deepEqual(fichiersEnvCites("cat .envrc"), []);
+});

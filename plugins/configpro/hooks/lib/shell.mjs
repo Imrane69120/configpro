@@ -1,23 +1,55 @@
 // Découpe grossière d'une commande shell, juste assez pour les gardes. Ce n'est pas un vrai parseur.
+//
+// Limites connues, volontairement NON gérées :
+//   - les substitutions de commande $(…) et les accents graves `…` ;
+//   - l'obfuscation, par exemple .e""nv ou r\m ;
+//   - les guillemets non fermés.
+// Les règles « deny » des réglages (settings) sont la deuxième ceinture : elles rattrapent ce que ces gardes laissent passer.
 
-// Segments séparés par ;, &&, ||, | et les retours à la ligne.
+// Segments séparés par ;, &&, ||, |, & (arrière-plan) et les retours à la ligne, hors des guillemets.
+// Le & d'une redirection (2>&1, >&2, &>f) ne coupe pas.
 export function segments(commande) {
-  return String(commande ?? "")
-    .split(/\|\||&&|;|\||\n/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
-// Mots d'un segment ; les guillemets simples et doubles regroupent.
-export function mots(segment) {
+  const s = String(commande ?? "");
   const res = [];
-  for (const m of String(segment ?? "").matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)) res.push(m[1] ?? m[2] ?? m[3]);
-  return res;
+  let cur = "";
+  let q = null; // guillemet ouvert : ' ou "
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) {
+      if (c === q) q = null;
+      cur += c;
+      continue;
+    }
+    if (c === "'" || c === '"') {
+      q = c;
+      cur += c;
+      continue;
+    }
+    const redirection = c === "&" && (s[i + 1] === ">" || /[<>]/.test(s[i - 1] ?? ""));
+    if (c === ";" || c === "|" || c === "\n" || (c === "&" && !redirection)) {
+      res.push(cur);
+      cur = "";
+      continue;
+    }
+    cur += c;
+  }
+  res.push(cur);
+  return res.map((x) => x.trim()).filter(Boolean);
 }
 
-const PREFIXES = new Set(["sudo", "npx", "bunx", "pnpx", "command", "exec"]);
+// Mots d'un segment : un mot est une suite de caractères non blancs et de chaînes entre guillemets ; les guillemets sont retirés.
+export function mots(segment) {
+  const brut = String(segment ?? "").match(/(?:"[^"]*"|'[^']*'|[^\s"'])+/g) ?? [];
+  return brut.map((m) => m.replace(/"([^"]*)"|'([^']*)'/g, (_, a, b) => a ?? b));
+}
 
-// La commande réellement lancée : sans les affectations FOO=bar, sans sudo/npx devant, sans chemin.
+const PREFIXES = new Set(["sudo", "npx", "bunx", "pnpx", "command", "exec", "env", "nohup", "time"]);
+// Options de sudo qui prennent une valeur à part (« sudo -u root »).
+const SUDO_AVEC_VALEUR = new Set(["-u", "-g", "-C", "-D", "-p", "-r", "-t", "-U", "-h"]);
+// Lanceurs en deux mots : pnpm exec X, pnpm dlx X, yarn dlx X, npm exec X, bun x X.
+const LANCEURS = { pnpm: ["exec", "dlx"], yarn: ["dlx"], npm: ["exec"], bun: ["x"] };
+
+// La commande réellement lancée : sans les affectations FOO=bar, sans sudo/env/nohup/npx… devant, sans chemin.
 export function commandePrincipale(segment) {
   const w = mots(segment);
   let i = 0;
@@ -27,12 +59,22 @@ export function commandePrincipale(segment) {
       continue;
     }
     if (i < w.length && PREFIXES.has(w[i])) {
+      const sudo = w[i] === "sudo";
       i++;
-      while (i < w.length && w[i].startsWith("-")) i++;
+      while (i < w.length && w[i].startsWith("-")) {
+        if (w[i] === "--") {
+          i++;
+          break;
+        }
+        i += sudo && SUDO_AVEC_VALEUR.has(w[i]) ? 2 : 1;
+      }
       continue;
     }
-    if (w[i] === "pnpm" && w[i + 1] === "dlx") {
+    if (LANCEURS[w[i]]?.includes(w[i + 1])) {
       i += 2;
+      while (i < w.length && w[i].startsWith("-")) {
+        if (w[i++] === "--") break;
+      }
       continue;
     }
     break;
