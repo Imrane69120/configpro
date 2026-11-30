@@ -92,6 +92,8 @@ La fiche pour faire travailler plusieurs sessions Claude Code en parallèle. Une
 - [Lire la fiche en ligne](https://claude.ai/artifact/GHXaRVBmAzz7myrb3ha9wA)
 - [La fiche en fichier](docs/bonus/orchestration-multi-sessions.html), à télécharger puis à ouvrir dans ton navigateur
 
+![Le schéma d’ensemble, du déclencheur à toi](docs/bonus/captures/0-schema-ensemble.png)
+
 ![Session, sous-agent, fil](docs/bonus/captures/1-session-sous-agent-fil.png)
 
 ![Où faire tourner l’orchestration](docs/bonus/captures/2-ou-faire-tourner.png)
