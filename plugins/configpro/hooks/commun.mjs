@@ -58,3 +58,30 @@ export const refuserOutil = (raison) =>
   });
 export const ajouterContexte = (evenement, texte) =>
   JSON.stringify({ hookSpecificOutput: { hookEventName: evenement, additionalContext: texte } });
+
+// configPRO : demander la confirmation de l'humain avant un outil.
+export const demanderConfirmation = (raison) =>
+  JSON.stringify({
+    hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: raison },
+  });
+
+// configPRO : une décision de garde ({ refus }, { confirmation } ou { contexte }) au format de Claude Code.
+export function repondreOutil(decision) {
+  if (decision?.refus) return refuserOutil(decision.refus);
+  if (decision?.confirmation) return demanderConfirmation(decision.confirmation);
+  if (decision?.contexte) return ajouterContexte("PreToolUse", decision.contexte);
+  return "";
+}
+
+// configPRO : lance une garde PreToolUse. Lit l'entrée, décide, répond.
+// Une erreur interne appelle surErreur(entree), qui rend la réponse à donner ("" pour laisser passer).
+export async function lancerGarde(decider, fabriquerContexte, surErreur = () => "") {
+  const entree = await lireEntree();
+  let sortie;
+  try {
+    sortie = repondreOutil(decider(entree, fabriquerContexte(entree?.cwd)));
+  } catch {
+    sortie = surErreur(entree);
+  }
+  if (sortie) console.log(sortie);
+}
