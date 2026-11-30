@@ -85,6 +85,13 @@ Utilise le prompt « Désinstaller » de [docs/PROMPTS.md](docs/PROMPTS.md).
 
 Tous les prompts utiles sont dans [docs/PROMPTS.md](docs/PROMPTS.md).
 
+## Bonus orchestration
+
+La fiche pour faire travailler plusieurs sessions Claude Code en parallèle. Une session principale découpe le chantier, lance les agents, vérifie leur travail et fusionne. Chaque règle vient de vrais chantiers, de 6 à 92 agents chacun.
+
+- [Lire la fiche en ligne](https://claude.ai/artifact/GHXaRVBmAzz7myrb3ha9wA)
+- [La fiche en fichier](docs/bonus/orchestration-multi-sessions.html), à télécharger puis à ouvrir dans ton navigateur
+
 ## Licence
 
 MIT. `grill-me` et `to-spec` sont adaptés de [mattpocock/skills](https://github.com/mattpocock/skills) (MIT).
