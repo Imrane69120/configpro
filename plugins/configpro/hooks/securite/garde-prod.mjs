@@ -103,7 +103,7 @@ export function decider(entree, ctx) {
 }
 
 // En cas d'erreur interne : refuser si l'action ressemble à de la prod, laisser passer sinon.
-const RESSEMBLE_PROD = /vercel|git\s+push|supabase|apply_migration|execute_sql|checklist\.json/;
+const RESSEMBLE_PROD = /vercel|git\s|gh\s+pr|supabase|apply_migration|execute_sql|checklist\.json/;
 const surErreur = (entree) => (RESSEMBLE_PROD.test(JSON.stringify(entree ?? {})) ? refuserOutil(MSG_ERREUR) : "");
 
 if (estLance(import.meta.url)) lancerGarde(decider, contexteProjet, surErreur).catch(() => process.exit(0));
