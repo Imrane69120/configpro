@@ -92,6 +92,12 @@ La fiche pour faire travailler plusieurs sessions Claude Code en parallèle. Une
 - [Lire la fiche en ligne](https://claude.ai/artifact/GHXaRVBmAzz7myrb3ha9wA)
 - [La fiche en fichier](docs/bonus/orchestration-multi-sessions.html), à télécharger puis à ouvrir dans ton navigateur
 
+![Session, sous-agent, fil](docs/bonus/captures/1-session-sous-agent-fil.png)
+
+![Où faire tourner l’orchestration](docs/bonus/captures/2-ou-faire-tourner.png)
+
+![Avant de relancer, classe chaque fil](docs/bonus/captures/3-classer-chaque-fil.png)
+
 ## Licence
 
 MIT. `grill-me` et `to-spec` sont adaptés de [mattpocock/skills](https://github.com/mattpocock/skills) (MIT).
