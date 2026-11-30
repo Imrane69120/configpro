@@ -9,14 +9,14 @@ Source : dépôt officiel `ChromeDevTools/chrome-devtools-mcp`, version 1.14.0, 
 
 Il te faut Node.js en version LTS (https://nodejs.org) et Google Chrome.
 
-Dans Claude Code, tape ces deux commandes, l'une après l'autre :
+Dans ton terminal (pas dans Claude Code), tape ces deux commandes, l'une après l'autre :
 
 ```
-/plugin marketplace add ChromeDevTools/chrome-devtools-mcp
+claude plugin marketplace add ChromeDevTools/chrome-devtools-mcp
 ```
 
 ```
-/plugin install chrome-devtools-mcp@chrome-devtools-plugins
+claude plugin install chrome-devtools-mcp@chrome-devtools-plugins
 ```
 
 Quitte Claude Code, puis relance-le. Tape `/mcp` : la ligne `chrome-devtools` doit être verte.
@@ -62,7 +62,7 @@ Résultat attendu : une capture lue par l'agent, sans fenêtre Chrome à l'écra
 | Symptôme | Correction |
 |---|---|
 | `/mcp` montre `chrome-devtools` en rouge | Vérifie Node.js avec `node -v` dans le terminal. Installe la version LTS si la commande échoue. |
-| Windows : `Connection closed` au démarrage | Désactive le plugin dans `/plugin`. Puis ajoute le serveur à la main dans le terminal : `claude mcp add --scope user chrome-devtools -- cmd /c npx -y chrome-devtools-mcp@latest`. |
+| Windows : `Connection closed` au démarrage | Désactive le plugin avec `claude plugin disable chrome-devtools-mcp`. Puis ajoute le serveur à la main dans le terminal : `claude mcp add --scope user chrome-devtools -- cmd /c npx -y chrome-devtools-mcp@latest`. |
 | L'installation du plugin échoue (`Failed to clone repository`) | Installe le serveur seul : `claude mcp add --scope user chrome-devtools -- npx chrome-devtools-mcp@latest`. Tu perds les skills du plugin, pas le navigateur. |
 | La page demande une connexion | L'agent ne tape jamais ton mot de passe. Connecte-toi toi-même dans ton Chrome, ou donne-lui un compte de test. |
 

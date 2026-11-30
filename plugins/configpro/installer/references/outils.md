@@ -15,7 +15,7 @@
 
 ## Comptes et secrets
 - Les secrets restent hors des commandes, des logs et du chat : les conversations sont gardées en clair sur le disque.
-- Récupère une clé par la commande officielle de l'outil (`vercel env pull` ou `gh auth` par exemple), directement dans son fichier de destination.
+- Une clé se range avec /configpro:cles, directement dans son fichier de destination. Ne lance pas `vercel env pull` : il écrase `.env.local`.
 - Accès manquant : arrête-toi proprement et dis-le. Ne boucle pas sur une connexion.
 - [GitHub : compte [nom]. Vercel : équipe [nom]. Base de données : [service et projet].]
 

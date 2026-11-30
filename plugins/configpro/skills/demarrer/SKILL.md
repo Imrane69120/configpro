@@ -48,11 +48,14 @@ S'il n'y a aucun fichier dans `supabase/migrations/`, propose la table d'exemple
 
 ## 8. Vercel
 
-- Guide la liaison du dossier : `vercel link` (l'élève se connecte si besoin).
+- Vérifie `vercel --version`. Si la commande est absente, lance `npm i -g vercel`.
+- Lance `vercel link --yes`. Si une connexion est demandée, c'est un geste « À toi » : l'élève tape `vercel login` dans son terminal, puis tu relances `vercel link --yes`.
 - Lance `node "${CLAUDE_PLUGIN_ROOT}/scripts/env.mjs" vers-vercel preview`.
 - Pour la production, chaque clé Supabase vient du projet prod. Pour chacune : dis où la copier sur le projet prod, attends « copié », puis lance `node "${CLAUDE_PLUGIN_ROOT}/scripts/env.mjs" ranger <NOM> production`.
 
 ## 9. Premier envoi
+
+Avant le premier push, guide l'élève dans Vercel → Settings → Environments → Production → Branch = `main`, pour que les pushes sur `dev` ne partent jamais en production. Attends son « fait ».
 
 S'il n'y a pas de remote `origin`, aide l'élève à créer le repo GitHub (`gh repo create` si `gh` est installé et connecté, sinon sur github.com). Relie ensuite le repo au projet Vercel, puis lance `git add -A`, `git commit -m "Démarre le projet avec configPRO"` et `git push -u origin dev`. Attends la preview Vercel et donne son adresse.
 
