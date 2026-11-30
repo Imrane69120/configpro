@@ -1,0 +1,50 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(sudo *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git push --force-with-lease *)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean -fd*)",
+      "Bash(git branch -D *)",
+      "Bash(git push --no-verify*)",
+      "Bash(git commit --no-verify*)",
+      "Bash(bash)",
+      "Bash(sh)",
+      "Bash(zsh)",
+      "Bash(npm publish*)",
+      "Bash(chmod 777*)",
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(**/.env.production)",
+      "Read(**/.env.development)",
+      "Edit(**/.env)",
+      "Edit(**/.env.local)",
+      "Edit(**/.env.*.local)",
+      "Edit(**/.env.production)",
+      "Edit(**/.env.development)",
+      "Read(**/.ssh/id_*)",
+      "Read(**/credentials.json)"
+    ],
+    "ask": [
+      "Bash(gh pr merge*)",
+      "Bash(vercel --prod*)",
+      "Bash(vercel deploy --prod*)",
+      "Bash(git push origin main*)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "autoCompactWindow": 250000,
+  "extraKnownMarketplaces": {
+    "configpro": {
+      "source": {
+        "source": "github",
+        "repo": "Imrane69120/configpro"
+      },
+      "autoUpdate": true
+    }
+  }
+}
