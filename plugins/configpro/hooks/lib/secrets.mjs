@@ -28,10 +28,14 @@ export function trouverSecret(texte) {
 }
 
 // Un nom NEXT_PUBLIC_… qui désigne un secret : le préfixe l'enverrait dans le navigateur.
+const FOURNISSEURS_SECRETS = ["OPENAI", "ANTHROPIC", "MISTRAL", "GROQ", "RESEND", "REPLICATE"];
+
 export function trouverNomPublicSecret(texte) {
   for (const m of String(texte ?? "").matchAll(/\bNEXT_PUBLIC_([A-Z0-9_]+)/g)) {
     const parties = m[1].split("_");
-    if (m[1].includes("SERVICE_ROLE") || parties.some((p) => ["SECRET", "PRIVATE", "SK"].includes(p))) return m[0];
+    const mot = (liste) => parties.some((p) => liste.includes(p));
+    const stripeSecret = parties.includes("STRIPE") && !parties.includes("PUBLISHABLE");
+    if (m[1].includes("SERVICE_ROLE") || mot(["SECRET", "PRIVATE", "SK", "PASSWORD"]) || mot(FOURNISSEURS_SECRETS) || stripeSecret) return m[0];
   }
   return null;
 }

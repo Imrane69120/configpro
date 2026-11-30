@@ -30,6 +30,12 @@ test("trouverNomPublicSecret", () => {
   assert.equal(trouverNomPublicSecret(`${NP}SUPABASE_PUBLISHABLE_KEY`), null);
 });
 
+test("trouverNomPublicSecret : fournisseurs secrets et mots de passe", () => {
+  for (const nom of ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "RESEND_API_KEY", "MISTRAL_API_KEY", "GROQ_API_KEY", "REPLICATE_API_TOKEN", "STRIPE_KEY", "DB_PASSWORD"])
+    assert.equal(trouverNomPublicSecret(`${NP}${nom}=x`), `${NP}${nom}`, nom);
+  for (const nom of ["STRIPE_PUBLISHABLE_KEY", "MAPBOX_TOKEN", "FIREBASE_API_KEY", "SUPABASE_PUBLISHABLE_KEY"]) assert.equal(trouverNomPublicSecret(`${NP}${nom}=x`), null, nom);
+});
+
 test("secretsParLigne donne la ligne et le type, jamais la valeur", () => {
   assert.deepEqual(secretsParLigne(`a\nconst k = "${FAUX.stripe}"\n`), [{ ligne: 2, type: "clé Stripe" }]);
 });
