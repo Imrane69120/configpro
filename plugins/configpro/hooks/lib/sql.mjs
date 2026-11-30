@@ -10,7 +10,7 @@ export function sansCommentaires(sql) {
 // Un nom de table, avec ou sans schéma, avec ou sans guillemets.
 const NOM = String.raw`((?:"?[A-Za-z_][\w$]*"?\.)?"?[A-Za-z_][\w$]*"?)`;
 const re = (motif) => new RegExp(motif, "gi");
-const CREATE = re(String.raw`\bcreate\s+table\s+(?:if\s+not\s+exists\s+)?` + NOM);
+const CREATE = re(String.raw`\bcreate\s+(?:unlogged\s+)?table\s+(?:if\s+not\s+exists\s+)?` + NOM);
 const ENABLE = re(String.raw`\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?` + NOM + String.raw`\s+enable\s+row\s+level\s+security`);
 const DISABLE = re(String.raw`\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?` + NOM + String.raw`\s+disable\s+row\s+level\s+security`);
 const POLICY = re(String.raw`\bcreate\s+policy\s+(?:"[^"]+"|[\w$]+)\s+on\s+` + NOM + String.raw`([^;]*)`);
@@ -37,6 +37,8 @@ export function analyserRls(sql) {
   const avertissements = policies
     .filter((p) => {
       const commande = (p.corps.match(/\bfor\s+(all|select|insert|update|delete)\b/i)?.[1] ?? "all").toLowerCase();
+      // Une policy réservée à service_role (côté serveur) n'est pas « ouverte à tous ».
+      if (/\bto\s+(?:[\w$"]+\s*,\s*)*service_role\b/i.test(p.corps)) return false;
       return commande !== "select" && /\b(?:using|with\s+check)\s*\(\s*true\s*\)/i.test(p.corps);
     })
     .map((p) => ({ table: p.table, type: "policy-ouverte" }));
@@ -57,5 +59,10 @@ export function lectureSeule(sql) {
     .split(";")
     .map((x) => x.trim())
     .filter(Boolean);
-  return instructions.length > 0 && instructions.every((x) => /^(select|explain|show)\b/i.test(x));
+  // EXPLAIN ANALYZE exécute vraiment l'ordre ; SELECT ... INTO crée une table : refusés.
+  const lecture = (x) =>
+    (/^select\b/i.test(x) && !/\binto\b/i.test(x)) ||
+    /^show\b/i.test(x) ||
+    (/^explain\b/i.test(x) && !/\banaly[sz]e\b/i.test(x));
+  return instructions.length > 0 && instructions.every(lecture);
 }

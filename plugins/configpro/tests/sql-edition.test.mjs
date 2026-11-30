@@ -67,3 +67,21 @@ test("contenuApres : Write, Edit, replace_all, MultiEdit, caractères $", () => 
   assert.equal(contenuApres("Edit", { file_path: "f", old_string: "a", new_string: "$&$&" }, lire), "$&$& b a");
   assert.equal(contenuApres("Read", {}, lire), null);
 });
+
+test("lectureSeule refuse EXPLAIN ANALYZE et SELECT INTO", () => {
+  assert.equal(lectureSeule("explain analyze delete from t where id = 1"), false);
+  assert.equal(lectureSeule("explain (analyze, buffers) select 1"), false);
+  assert.equal(lectureSeule("explain analyse select 1"), false);
+  assert.equal(lectureSeule("explain select 1"), true);
+  assert.equal(lectureSeule("select * into copie from t"), false);
+  assert.equal(lectureSeule("select 1; select 2"), true);
+});
+
+test("analyserRls : une table unlogged est exposée", () => {
+  assert.deepEqual(analyserRls("create unlogged table public.a (id int);").problemes, [{ table: "a", type: "sans-rls" }]);
+});
+
+test("analyserRls : pas d'alerte pour une policy service_role", () => {
+  const sql = `${AVEC_RLS}\ncreate policy p on public.notes for all to service_role using (true);`;
+  assert.deepEqual(analyserRls(sql).avertissements, []);
+});
