@@ -48,6 +48,16 @@ function pousseVersProd(args, ctx) {
   });
 }
 
+// vercel : prod = promote, rollback, alias set, ou (deploy / sans sous-commande / redeploy) visant la production.
+// vercel ls --prod, inspect --prod, build --prod, env ls ne mettent rien en ligne.
+function vercelProd(w) {
+  const sous = w[1] && !w[1].startsWith("-") ? w[1] : null;
+  if (sous === "promote" || sous === "rollback" || (sous === "alias" && w[2] === "set")) return true;
+  const visee = w.includes("--prod") || w.includes("--production") || w.includes("--target=production") || w.some((a, i) => a === "--target" && w[i + 1] === "production");
+  const sousDeploy = sous === null || ["deploy", "redeploy"].includes(sous) || /[\\/.~]/.test(sous); // un chemin = un déploiement
+  return sousDeploy && visee;
+}
+
 export function actionProd(entree, ctx) {
   const outil = String(entree?.tool_name ?? "");
   const e = entree?.tool_input ?? {};
@@ -57,10 +67,11 @@ export function actionProd(entree, ctx) {
     if (outil.endsWith("__execute_sql") && lectureSeule(e.query)) return null;
     return "base";
   }
-  if (outil !== "Bash") return null;
+  if (outil !== "Bash" && outil !== "PowerShell") return null;
   for (const segment of segments(e.command)) {
     const w = commandePrincipale(segment);
-    if (w[0] === "vercel" && (w.includes("--prod") || w.includes("--production") || w[1] === "promote")) return "site";
+    if (w[0] === "vercel" && vercelProd(w)) return "site";
+    if (w[0] === "gh" && w[1] === "pr" && w[2] === "merge") return "site";
     if (w[0] === "git" && w[1] === "push" && pousseVersProd(w.slice(2), ctx)) return "site";
     if (w[0] === "supabase" && refProd()) {
       if (w[1] === "db" && w[2] === "push" && ctx.refLiee() === refProd()) return "base";
@@ -81,7 +92,7 @@ export function decider(entree, ctx) {
   const outil = String(entree?.tool_name ?? "");
   const e = entree?.tool_input ?? {};
   if (["Write", "Edit", "MultiEdit"].includes(outil)) return TAMPON.test(String(e.file_path ?? "")) ? { refus: MSG_TAMPON } : null;
-  if (outil === "Bash" && TAMPON_CITE.test(String(e.command ?? ""))) return { refus: MSG_TAMPON };
+  if ((outil === "Bash" || outil === "PowerShell") && TAMPON_CITE.test(String(e.command ?? ""))) return { refus: MSG_TAMPON };
   const action = actionProd(entree, ctx);
   if (!action) return null;
   const t = ctx.tampon();

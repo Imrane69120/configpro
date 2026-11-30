@@ -89,7 +89,7 @@ export function decider(entree, ctx) {
     const nom = trouverNomPublicSecret(contenu);
     return nom ? { refus: msgPublic(nom) } : null;
   }
-  if (outil === "Bash") return deciderBash(String(e.command ?? ""), ctx);
+  if (outil === "Bash" || outil === "PowerShell") return deciderBash(String(e.command ?? ""), ctx);
   return null;
 }
 

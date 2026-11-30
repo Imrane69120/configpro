@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
 import { decider } from "../hooks/securite/garde-prod.mjs";
 import { bash, ctx, depotGit, ecrire, lancer } from "./aide.mjs";
@@ -57,4 +59,34 @@ test("garde-prod, script réel : refuse un push sur main sans tampon", () => {
   const { p } = depotGit("main");
   const r = lancer("hooks/securite/garde-prod.mjs", { cwd: p, tool_name: "Bash", tool_input: { command: "git push origin main" } });
   assert.equal(r.hookSpecificOutput.permissionDecision, "deny");
+});
+
+test("garde-prod : vercel, seules les vraies actions de prod sont refusées", () => {
+  const c = ctx({ config: CONFIG, branche: "dev" });
+  for (const cmd of ["vercel --prod", "vercel deploy --prod", "vercel --production", "vercel deploy --target production", "vercel deploy --target=production", "vercel promote x", "vercel rollback", "vercel redeploy dpl_x --target=production", "vercel alias set a b", "vercel@latest --prod", "vercel.cmd deploy --prod"])
+    assert.match(decider(bash(cmd), c)?.refus ?? "", /configpro:deployer/, cmd);
+  for (const cmd of ["vercel ls --prod", "vercel inspect --prod", "vercel build --prod", "vercel env ls", "vercel ls", "vercel alias ls", "vercel deploy --target=preview"])
+    assert.equal(decider(bash(cmd), c), null, cmd);
+});
+
+test("garde-prod : gh pr merge est une action prod", () => {
+  assert.match(decider(bash("gh pr merge 12 --squash"), ctx({ config: CONFIG }))?.refus ?? "", /configpro:deployer/);
+  assert.equal(decider(bash("gh pr view 12"), ctx({ config: CONFIG })), null);
+});
+
+test("garde-prod : git -C … push origin main est vu", () => {
+  assert.ok(decider(bash("git -C . push origin main"), ctx({ config: CONFIG }))?.refus);
+});
+
+test("garde-prod : PowerShell est traité comme Bash", () => {
+  assert.ok(decider({ tool_name: "PowerShell", tool_input: { command: "vercel --prod" } }, ctx({ config: CONFIG }))?.refus);
+  assert.ok(decider({ tool_name: "PowerShell", tool_input: { command: "echo x > .configpro/checklist.json" } }, ctx({ config: CONFIG }))?.refus);
+});
+
+test("garde-prod, script réel : depuis un sous-dossier, la ref prod sans tampon est refusée", () => {
+  const { p } = depotGit("dev");
+  writeFileSync(join(p, "configpro.json"), JSON.stringify(CONFIG));
+  mkdirSync(join(p, "src"));
+  const sortie = lancer("hooks/securite/garde-prod.mjs", { ...migration("refprod"), cwd: join(p, "src") });
+  assert.equal(sortie.hookSpecificOutput.permissionDecision, "deny");
 });

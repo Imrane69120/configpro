@@ -10,10 +10,10 @@
     "PreToolUse": [
       { "matcher": "^(Agent|Task)$", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/qualite/bon-agent.mjs"], "timeout": 10 }] },
       { "matcher": "^(Edit|Write|MultiEdit)$", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/qualite/proteger-tests.mjs"], "timeout": 10 }] },
-      { "matcher": "Read|Edit|Write|MultiEdit|Grep|Bash", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/securite/garde-secrets.mjs"], "timeout": 10 }] },
+      { "matcher": "Read|Edit|Write|MultiEdit|Grep|Bash|PowerShell", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/securite/garde-secrets.mjs"], "timeout": 10 }] },
       { "matcher": "^(Write|Edit|MultiEdit)$|^mcp__.*supabase.*__(apply_migration|execute_sql)$", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/securite/garde-rls.mjs"], "timeout": 10 }] },
-      { "matcher": "^Bash$|^mcp__.*supabase.*__execute_sql$", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/securite/garde-commandes.mjs"], "timeout": 10 }] },
-      { "matcher": "^(Bash|Write|Edit|MultiEdit)$|^mcp__.*supabase.*__(apply_migration|execute_sql)$", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/securite/garde-prod.mjs"], "timeout": 15 }] }
+      { "matcher": "^(Bash|PowerShell)$|^mcp__.*supabase.*__execute_sql$", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/securite/garde-commandes.mjs"], "timeout": 10 }] },
+      { "matcher": "^(Bash|PowerShell|Write|Edit|MultiEdit)$|^mcp__.*supabase.*__(apply_migration|execute_sql)$", "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/securite/garde-prod.mjs"], "timeout": 15 }] }
     ],
     "Stop": [
       {

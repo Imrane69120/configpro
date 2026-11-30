@@ -78,3 +78,11 @@ test("hooks.json : chaque hook accepte une entrée vide sans planter", () => {
     if (r.stdout.trim()) JSON.parse(r.stdout);
   }
 });
+
+test("hooks.json : PowerShell est surveillé par les gardes secrets, commandes et prod", () => {
+  for (const garde of ["garde-secrets", "garde-commandes", "garde-prod"]) {
+    const g = config.hooks.PreToolUse.find((x) => x.hooks.some((h) => h.args[0].endsWith(`${garde}.mjs`)));
+    assert.ok(new RegExp(g.matcher).test("PowerShell"), garde);
+    assert.ok(new RegExp(g.matcher).test("Bash"), garde);
+  }
+});

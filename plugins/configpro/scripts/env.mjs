@@ -40,6 +40,9 @@ export function problemeValeur(valeur) {
   return null;
 }
 
+const MSG_VERCEL_ABSENT = "La commande vercel n'est pas installée : npm i -g vercel";
+const vercelAbsent = (e) => e?.code === "ENOENT";
+
 const reussite = (ligne) => ({ code: 0, lignes: [ligne] });
 const echec = (ligne) => ({ code: 1, lignes: [ligne] });
 
@@ -68,8 +71,8 @@ export function executer(args, d) {
     if (cible) {
       try {
         d.envoyerVercel(nom, cible, valeur);
-      } catch {
-        return echec("Vercel a refusé. Lance vercel link dans ce dossier, puis recommence.");
+      } catch (e) {
+        return echec(vercelAbsent(e) ? MSG_VERCEL_ABSENT : "Vercel a refusé. Lance vercel link dans ce dossier, puis recommence.");
       }
       ou = `Vercel (${cible})`;
     } else {
@@ -103,8 +106,12 @@ export function executer(args, d) {
       try {
         d.envoyerVercel(n, environnement, v);
         lignes.push(`${n} : ajoutée`);
-      } catch {
+      } catch (e) {
         code = 1;
+        if (vercelAbsent(e)) {
+          lignes.push(MSG_VERCEL_ABSENT);
+          break;
+        }
         lignes.push(`${n} : refusée par Vercel. Lance vercel link, puis recommence.`);
       }
     }

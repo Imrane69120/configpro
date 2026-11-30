@@ -12,7 +12,7 @@ const MCP_EXECUTE = /^mcp__.*supabase.*__execute_sql$/;
 const MSG_RM = [
   "Bloqué : suppression d'un dossier entier (rm récursif).",
   "Pourquoi : rien ne passe par la corbeille, la suppression est définitive.",
-  "À la place : sur Mac, « trash <chemin> » envoie à la corbeille. Sinon, demande à l'élève de supprimer depuis le Finder ou l'Explorateur.",
+  "À la place : sur Mac « trash <chemin> » (corbeille), sinon demande à l'élève de supprimer depuis le Finder ou l'Explorateur.",
 ].join("\n");
 
 const MSG_FORCE = [
@@ -40,6 +40,18 @@ const MSG_RESET = [
   "À la place : corrige avec une nouvelle migration.",
 ].join("\n");
 
+// Dossiers qui se régénèrent tout seuls (npm install, build) : les supprimer ne perd rien.
+const REGENERABLES = new Set(["node_modules", ".next", "dist", "build", ".turbo", "coverage", "out", ".vercel/output"]);
+function cibleRegenerable(c) {
+  const chemin = c.replace(/\\/g, "/").replace(/^(?:\.\/)+/, "").replace(/\/+$/, "");
+  return REGENERABLES.has(chemin);
+}
+// Les cibles d'un rm : les mots qui ne sont pas des options (tout ce qui suit -- est une cible).
+function ciblesRm(args) {
+  const fin = args.indexOf("--");
+  return [...args.slice(0, fin < 0 ? args.length : fin).filter((a) => !a.startsWith("-")), ...(fin < 0 ? [] : args.slice(fin + 1))];
+}
+
 const optionCourte = (a, lettre) => /^-[a-zA-Z]+$/.test(a) && a.includes(lettre);
 const recursif = (a) => a === "--recursive" || optionCourte(a, "r") || optionCourte(a, "R");
 const pushForce = (a) => a === "--force" || a.startsWith("--force-with-lease") || optionCourte(a, "f") || a.startsWith("+");
@@ -52,11 +64,15 @@ export function decider(entree) {
     const quoi = sqlDestructeur(e.query);
     return quoi ? { refus: msgSql(quoi) } : null;
   }
-  if (outil !== "Bash") return null;
+  if (outil !== "Bash" && outil !== "PowerShell") return null;
   for (const segment of segments(e.command)) {
     const w = commandePrincipale(segment);
     const [c, s] = w;
-    if (c === "rm" && w.slice(1).some(recursif)) return { refus: MSG_RM };
+    if (c === "rm" && w.slice(1).some(recursif)) {
+      const cibles = ciblesRm(w.slice(1));
+      if (!cibles.length || !cibles.every(cibleRegenerable)) return { refus: MSG_RM };
+      continue;
+    }
     if (c === "git" && s === "push" && w.slice(2).some(pushForce)) return { refus: MSG_FORCE };
     if (c === "git" && s === "reset" && w.includes("--hard")) return { refus: MSG_PERTE };
     if (c === "git" && s === "clean" && w.slice(2).some(cleanForce)) return { refus: MSG_PERTE };

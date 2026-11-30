@@ -6,9 +6,20 @@ import { bash, lancer } from "./aide.mjs";
 const executeSql = (query) => ({ tool_name: "mcp__plugin_supabase_supabase__execute_sql", tool_input: { project_id: "x", query } });
 
 test("garde-commandes refuse rm récursif sous toutes ses formes", () => {
-  for (const cmd of ["rm -rf node_modules", "rm -fr x", "rm -r -f x", "rm -R x", "sudo rm -rf /", "rm --recursive x", "cd a && rm -rf b"])
+  for (const cmd of ["rm -rf src", "rm -rf node_modules src", "rm -rf ../node_modules", "rm -rf node_modules/x", "rm -fr x", "rm -r -f x", "rm -R x", "sudo rm -rf /", "rm --recursive x", "cd a && rm -rf b"])
     assert.match(decider(bash(cmd))?.refus ?? "", /corbeille/, cmd);
   for (const cmd of ["rm fichier.txt", "rm -f a.log", "npm run build"]) assert.equal(decider(bash(cmd)), null, cmd);
+});
+
+test("garde-commandes autorise rm récursif sur les dossiers qui se régénèrent", () => {
+  for (const cmd of ["rm -rf node_modules", "rm -rf ./node_modules", "rm -rf .next", "rm -rf dist build .turbo coverage out", "rm -rf .vercel/output", "rm -rf ./.next ./dist", "rm -rf node_modules/"])
+    assert.equal(decider(bash(cmd)), null, cmd);
+  assert.match(decider(bash("rm -rf src"))?.refus ?? "", /Finder ou l'Explorateur/);
+});
+
+test("garde-commandes traite PowerShell comme Bash", () => {
+  assert.match(decider({ tool_name: "PowerShell", tool_input: { command: "rm -rf src" } })?.refus ?? "", /corbeille/);
+  assert.ok(decider({ tool_name: "PowerShell", tool_input: { command: "git -C . push --force" } })?.refus);
 });
 
 test("garde-commandes refuse les push forcés", () => {

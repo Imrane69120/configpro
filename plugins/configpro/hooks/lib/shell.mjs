@@ -70,7 +70,7 @@ export function commandePrincipale(segment) {
       }
       continue;
     }
-    if (LANCEURS[w[i]]?.includes(w[i + 1])) {
+    if (Object.hasOwn(LANCEURS, w[i]) && LANCEURS[w[i]].includes(w[i + 1])) {
       i += 2;
       while (i < w.length && w[i].startsWith("-")) {
         if (w[i++] === "--") break;
@@ -80,6 +80,20 @@ export function commandePrincipale(segment) {
     break;
   }
   const reste = w.slice(i);
-  if (reste.length) reste[0] = reste[0].split(/[\\/]/).pop().replace(/\.exe$/i, "");
+  if (reste.length) reste[0] = reste[0].split(/[\\/]/).pop().replace(/(?!^)@.*$/, "").replace(/\.(exe|cmd|bat|ps1)$/i, "");
+  if (reste[0] === "git") return ["git", ...sansOptionsGlobalesGit(reste.slice(1))];
   return reste;
+}
+
+// Options globales de git placées avant la sous-commande : git -C dossier push, git -c a=b add…
+const GIT_AVEC_VALEUR = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"]);
+function sansOptionsGlobalesGit(args) {
+  let i = 0;
+  while (i < args.length && args[i].startsWith("-")) {
+    const a = args[i];
+    if (GIT_AVEC_VALEUR.has(a)) i += 2;
+    else if (/^--(?:git-dir|work-tree|namespace|exec-path)=/.test(a) || a === "--no-pager" || a === "--paginate" || a === "--no-optional-locks" || a === "--bare" || a === "--no-replace-objects") i++;
+    else break;
+  }
+  return args.slice(i);
 }

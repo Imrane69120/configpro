@@ -83,3 +83,24 @@ test("fichiersEnvCites : ponctuation finale et faux positifs", () => {
   assert.equal(estFichierEnvProtege(".envrc"), false);
   assert.deepEqual(fichiersEnvCites("cat .envrc"), []);
 });
+
+test("commandePrincipale saute les options globales de git", () => {
+  assert.deepEqual(commandePrincipale("git -C /x push origin main"), ["git", "push", "origin", "main"]);
+  assert.deepEqual(commandePrincipale("git -c a=b -C . add -A"), ["git", "add", "-A"]);
+  assert.deepEqual(commandePrincipale("git --no-pager --git-dir=.git --work-tree=. push"), ["git", "push"]);
+  assert.deepEqual(commandePrincipale("git --git-dir .git --work-tree . status"), ["git", "status"]);
+});
+
+test("commandePrincipale retire @version et les extensions .cmd .bat .ps1", () => {
+  assert.deepEqual(commandePrincipale("npx vercel@latest --prod"), ["vercel", "--prod"]);
+  assert.deepEqual(commandePrincipale("vercel.cmd --prod"), ["vercel", "--prod"]);
+  assert.deepEqual(commandePrincipale("C:\\x\\vercel.ps1 ls"), ["vercel", "ls"]);
+  assert.deepEqual(commandePrincipale("deploy.bat"), ["deploy"]);
+});
+
+test("commandePrincipale ne plante pas sur un mot qui est une propriété d'objet", () => {
+  assert.deepEqual(commandePrincipale("toString"), ["toString"]);
+  for (const seg of segments("toString; cat .env.local")) assert.doesNotThrow(() => commandePrincipale(seg));
+  assert.deepEqual(commandePrincipale("constructor x"), ["constructor", "x"]);
+  assert.deepEqual(commandePrincipale("__proto__ x"), ["__proto__", "x"]);
+});

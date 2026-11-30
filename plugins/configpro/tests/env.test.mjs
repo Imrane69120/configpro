@@ -86,3 +86,24 @@ test("env.mjs, script réel : verifier dans un vrai dossier", () => {
   assert.equal(r.stdout.replace(/\r/g, ""), "✅ A\n❌ B\n");
   assert.equal(r.status, 1);
 });
+
+test("ranger vers Vercel : vercel introuvable donne un message d'installation", () => {
+  const f = faux({}, CLE);
+  f.d.envoyerVercel = () => {
+    throw Object.assign(new Error("spawn vercel ENOENT"), { code: "ENOENT" });
+  };
+  const r = executer(["ranger", "A", "preview"], f.d);
+  assert.equal(r.code, 1);
+  assert.match(r.lignes[0], /npm i -g vercel/);
+  assert.doesNotMatch(r.lignes[0], /refusé/);
+});
+
+test("vers-vercel : vercel introuvable s'arrête avec le message d'installation", () => {
+  const f = faux({ "/p/.env.local": "A=1\nB=2\n" }, CLE);
+  f.d.envoyerVercel = () => {
+    throw Object.assign(new Error("x"), { code: "ENOENT" });
+  };
+  const r = executer(["vers-vercel", "preview"], f.d);
+  assert.equal(r.code, 1);
+  assert.match(r.lignes.join("\n"), /npm i -g vercel/);
+});

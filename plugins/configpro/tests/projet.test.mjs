@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { repondreOutil } from "../hooks/commun.mjs";
@@ -45,4 +46,27 @@ test("repondreOutil traduit une décision de garde", () => {
   assert.equal(ask.permissionDecisionReason, "sûr ?");
   assert.equal(JSON.parse(repondreOutil({ contexte: "info" })).hookSpecificOutput.additionalContext, "info");
   assert.equal(repondreOutil(null), "");
+});
+
+test("contexteProjet retrouve la racine du projet depuis un sous-dossier", () => {
+  const { p } = depotGit("dev");
+  writeFileSync(join(p, "configpro.json"), JSON.stringify({ supabase: { dev: "d", prod: "refprod" } }));
+  mkdirSync(join(p, ".configpro"));
+  writeFileSync(join(p, ".configpro", "checklist.json"), JSON.stringify({ sha: "s" }));
+  mkdirSync(join(p, "supabase", ".temp"), { recursive: true });
+  writeFileSync(join(p, "supabase", ".temp", "project-ref"), "refprod\n");
+  mkdirSync(join(p, "src", "app"), { recursive: true });
+  for (const sous of ["src", join("src", "app")]) {
+    const c = contexteProjet(join(p, sous));
+    assert.equal(c.config().supabase.prod, "refprod");
+    assert.equal(c.tampon().sha, "s");
+    assert.equal(c.refLiee(), "refprod");
+  }
+});
+
+test("contexteProjet remonte jusqu'à configpro.json même sans git", () => {
+  const p = mkdtempSync(join(tmpdir(), "configpro-sans-git-"));
+  writeFileSync(join(p, "configpro.json"), JSON.stringify({ supabase: { prod: "r" } }));
+  mkdirSync(join(p, "a", "b"), { recursive: true });
+  assert.equal(contexteProjet(join(p, "a", "b")).config().supabase.prod, "r");
 });

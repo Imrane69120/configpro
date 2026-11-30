@@ -1,11 +1,20 @@
 // Outils partagés par les hooks du pack. Node.js seul, aucune dépendance.
 
-import { readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { readFileSync, realpathSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Vrai quand le fichier est lancé par Claude Code, faux quand un test l'importe.
 export function estLance(metaUrl) {
-  return Boolean(process.argv[1]) && metaUrl === pathToFileURL(process.argv[1]).href;
+  if (!process.argv[1]) return false;
+  const reel = (chemin) => {
+    try {
+      return realpathSync(chemin);
+    } catch {
+      return chemin;
+    }
+  };
+  // Les deux côtés passent par realpath : un lien symbolique vers le hook compte comme le hook.
+  return pathToFileURL(reel(fileURLToPath(metaUrl))).href === pathToFileURL(reel(process.argv[1])).href;
 }
 
 // Claude Code envoie un objet JSON sur l'entrée standard. Entrée illisible : on rend null.
