@@ -547,7 +547,7 @@ Ce test tranche quatre points :
 | R6 | Faux négatifs (secret ou table ouverte non détectés) | Deux ceintures (hooks + `deny`) ; `/configpro:securite` ; advisors Supabase ; relecture avant la prod |
 | R7 | Confirmation de prod donnée par réflexe | Confirmation seulement après une checklist verte, avec un message clair |
 | R8 | Quota du forfait Pro épuisé (`visual-critic` tourne sur opus en effort xhigh ; superpowers aime les sous-agents) | Règle « un sous-agent à la fois » et exécution dans la session dans le `CLAUDE.md` global |
-| R9 | Une version majeure de superpowers change le workflow | Dépendance épinglée en `^6` |
+| R9 | Une version majeure de superpowers change le workflow | Épinglage impossible : la marketplace officielle n'a pas d'étiquettes de version, et `^6` faisait échouer l'installation (essai du 30 novembre). Surveiller les mises à jour de superpowers avant chaque promo (MAINTENANCE.md) |
 | R10 | Presse-papier introuvable (Linux sans outil, Windows sans PowerShell) | `env.mjs` le dit clairement et propose de coller la clé dans `.env.local` à la main |
 | R11 | Un élève ne reçoit pas une correction (mise à jour automatique coupée, `version` non augmentée) | `autoUpdate: true` posé par l'installeur ; procédure de `MAINTENANCE.md` ; prompt « mettre à jour » dans `docs/PROMPTS.md` |
 

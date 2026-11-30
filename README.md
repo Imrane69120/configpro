@@ -12,10 +12,9 @@ Tu l'installes une fois sur ton ordinateur. Ensuite, il t'accompagne dans tous t
 
 ```
 Installe configPRO Claude sur mon ordinateur.
-1. Lance dans le terminal : claude plugin install configpro --marketplace Imrane69120/configpro
-   Si l'option --marketplace est refusée, lance plutôt
+1. Lance dans le terminal, l'une après l'autre :
    claude plugin marketplace add Imrane69120/configpro
-   puis claude plugin install configpro@configpro
+   claude plugin install configpro@configpro
    Si la commande claude n'existe pas, ne lance rien d'autre : dis-le-moi et donne-moi la marche à suivre.
 2. Vérifie avec claude plugin list : configpro, superpowers, vercel et supabase doivent y être.
 3. Dis-moi de taper /reload-plugins, puis /configpro:installer.
@@ -41,6 +40,7 @@ Ouvre le dossier de ton projet, ou un dossier vide pour un nouveau projet, puis 
 
 ## Autres façons d'installer
 
+- **En une seule commande**, avec Claude Code 2.1.292 ou plus récent : `claude plugin install configpro --marketplace Imrane69120/configpro`.
 - **Dans le terminal**, pendant une session Claude Code : `/plugin install configpro --marketplace Imrane69120/configpro`, puis choisis « Install for you ».
 - **Dans l'app Claude** : une fois la marketplace ajoutée par le prompt de l'étape 1, le bouton **+** à côté de la zone de saisie, puis **Add plugins**, montre configPRO.
 
